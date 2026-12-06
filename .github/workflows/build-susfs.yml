@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       ksu_ref:
-        description: 'FinaSU git ref'
+        description: 'Official FinaSU release tag, or latest (kernel/manager/ksud resolved together)'
         required: false
-        default: 'v1.7.0'
+        default: 'latest'
       kernel_repo:
         description: 'kernel source repo (owner/name)'
         required: false
@@ -44,6 +44,11 @@ jobs:
         with:
           path: ci
 
+      - name: Resolve matching FinaSU release
+        env:
+          FINASU_REF: ${{ inputs.ksu_ref || 'latest' }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 ci/scripts/resolve-finasu.py
       - name: Checkout kernel sources
         run: |
           git clone --depth 1 --branch "${{ inputs.kernel_ref || 'main' }}" \
@@ -59,7 +64,7 @@ jobs:
       - name: Clone FinaSU into KernelSU/
         run: |
           rm -rf kernel/KernelSU
-          git clone --depth 1 --branch "${{ inputs.ksu_ref || 'master' }}" \
+          git clone --depth 1 --branch "$FINASU_TAG" \
             https://github.com/LyraVoid/FinaSU.git kernel/KernelSU
           echo "FinaSU HEAD: $(git -C kernel/KernelSU rev-parse --short HEAD)"
 
@@ -440,21 +445,17 @@ jobs:
           echo "EMBED_KSUD=$EMBED_KSUD"
           echo "KSUD_EMBED=$EMBED_KSUD" >> $GITHUB_ENV
           if [ "$EMBED_KSUD" = "true" ]; then
-            # APK 与 ksu_ref 需同步：FinaSU release asset 命名固定为
-            # FinaSU_<tag>_<build>-release.apk，升级 ksu_ref 时这里也要改。
-            # v1.7.0 manager signature (v2 cert DER) 已核对：size 716 / hash 2d89b50a…，与下方 make 参数一致。
-            KSAPK_URL="https://github.com/LyraVoid/FinaSU/releases/download/v1.7.0/FinaSU_v1.7.0_33224-release.apk"
-            if curl -fL --retry 3 --connect-timeout 20 -o /tmp/fina.apk "$KSAPK_URL"; then
-              if unzip -o -j /tmp/fina.apk "lib/arm64-v8a/libksud.so" -d /tmp/kx > /dev/null; then
-                cp /tmp/kx/libksud.so ./ksud
-                chmod 755 ./ksud
-                echo "ksud injected: $(stat -c %s ./ksud) bytes"
-              else
-                echo "::warning::libksud.so not found in APK"
-              fi
-            else
-              echo "::warning::APK download failed, AK3 will NOT contain ksud"
-            fi
+            curl -fL --retry 3 --connect-timeout 20 -o /tmp/fina.apk "$FINASU_APK_URL"
+            echo "$FINASU_APK_SHA256  /tmp/fina.apk" | sha256sum -c -
+            mkdir -p /tmp/kx
+            unzip -o -j /tmp/fina.apk "lib/arm64-v8a/libksud.so" -d /tmp/kx
+            test -s /tmp/kx/libksud.so
+            cp /tmp/kx/libksud.so ./ksud
+            chmod 755 ./ksud
+            # ARM64 payload cannot execute on the x86 CI runner.
+            python3 -c 'import pathlib; p=pathlib.Path("ksud").read_bytes(); assert p[:4] == b"\x7fELF" and int.from_bytes(p[18:20], "little") == 183, "ksud must be an ARM64 ELF"'
+            sha256sum ./ksud > ksud.sha256
+            printf '%s\n' "$FINASU_TAG" > finasu-release.txt
           else
             echo "::notice::ksud NOT embedded - kernel-side su fallback test build"
           fi
@@ -515,6 +516,7 @@ jobs:
             - KSU_SECOND_SIGNATURE_RELEASE=1 (slot2 = FinaSU release key, size 716)
             - preflight v2: 5.4 shim headers + global -include + devpts/umount retarget
             - Package: AnyKernel3 zip
+            - FinaSU release: ${{ env.FINASU_TAG }}
             - ksud embedded: ${{ env.KSUD_EMBED || 'false' }}
             ${{ inputs.disable_preinit == true && '- preinit: DISABLED - initrc/*.rc, preinit/ and some early sync will NOT work (official doc)' || '- preinit: enabled (KSU_REQUIRE_PREINIT=1)' }}
 

@@ -24,7 +24,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PATCH_DIR="$SCRIPT_DIR/sched-patches"
 KERNEL_DIR="${1:?usage: sched-tune.sh <kernel_dir> [verify]}"
 MODE="${2:-apply}"
-PATCHES="s1-input-boost-off.patch s2-io-is-busy-off.patch pelt-force.patch s4-sugov-damping.patch"
+PATCHES="s1-input-boost-off.patch s2-io-is-busy-off.patch pelt-force.patch"
 
 is_applied() {
     git -C "$KERNEL_DIR" apply --check --reverse "$PATCH_DIR/$1" >/dev/null 2>&1
