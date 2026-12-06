@@ -66,6 +66,7 @@ jobs:
           rm -rf kernel/KernelSU
           git clone --depth 1 --branch "$FINASU_TAG" \
             https://github.com/LyraVoid/FinaSU.git kernel/KernelSU
+          curl https://raw.githubusercontent.com/maxsteeel/nomount/refs/heads/dev/kernel/setup.sh | bash -
           echo "FinaSU HEAD: $(git -C kernel/KernelSU rev-parse --short HEAD)"
 
       - name: Patch FinaSU Inline sucompat (basename match + kernel fd exec)
