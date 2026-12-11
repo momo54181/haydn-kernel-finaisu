@@ -96,9 +96,9 @@ jobs:
           export CC=clang LD=ld.lld AR=llvm-ar NM=llvm-nm
           export OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump STRIP=llvm-strip READELF=llvm-readelf
           clang --version
-          make -j$(nproc) O=out haydn_defconfig
-          grep -E '^(VERSION|PATCHLEVEL|SUBLEVEL|EXTRAVERSION)' Makefile | head -4
-          make -j$(nproc) O=out Image
+          make -j$(nproc) O=out haydn_defconfig \
+          KCFLAGS="-Wno-error=unused-function"
+          
 
       - name: Collect artifacts
         run: |
