@@ -75,7 +75,7 @@ jobs:
           mkdir -p $HOME/toolchain
           cd $HOME/toolchain
           curl -sSL --retry 5 --retry-delay 5 -o clang.tar.gz \
-            https://github.com/ZyCromerZ/Clang/releases/download/14.0.6-20261022-release/Clang-14.0.6-20261022.tar.gz
+            https://github.com/ZyCromerZ/Clang/releases/download/16.0.6-20260807-release/Clang-16.0.6-20260807.tar.gz
           tar -xzf clang.tar.gz
           rm -f clang.tar.gz
           CLANG_BIN=$(find "$HOME/toolchain" -maxdepth 4 -name clang \( -type f -o -type l \) | head -1)
