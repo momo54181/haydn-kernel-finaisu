@@ -1,4 +1,4 @@
-name: Build venus PURE kernel
+name: Build haydn PURE kernel
 
 on:
   workflow_dispatch:
@@ -96,7 +96,7 @@ jobs:
           export CC=clang LD=ld.lld AR=llvm-ar NM=llvm-nm
           export OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump STRIP=llvm-strip READELF=llvm-readelf
           clang --version
-          make -j$(nproc) O=out venus_defconfig
+          make -j$(nproc) O=out haydn_defconfig
           ./scripts/config --file out/.config --disable KSU --disable KSU_SUSFS || true
           # ---- 功耗调优：input boost 关、io-is-busy 关、schedutil 走 PELT ----
           bash ../ci/scripts/sched-tune.sh "$PWD"
@@ -121,7 +121,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: venus-pure-kernel
+          name: haydn-pure-kernel
           path: artifact/*
           if-no-files-found: error
 
@@ -133,8 +133,8 @@ jobs:
           rm -rf .git .github patch README.md
           mkdir -p patch
           cp ../kernel/out/arch/arm64/boot/Image .
-          sed -i 's/^kernel.string=.*/kernel.string=venus-PURE by cvby/' anykernel.sh
-          sed -i 's/^device.name1=.*/device.name1=venus/' anykernel.sh
+          sed -i 's/^kernel.string=.*/kernel.string=haydn-PURE by cvby/' anykernel.sh
+          sed -i 's/^device.name1=.*/device.name1=haydn/' anykernel.sh
           sed -i 's/^device.name2=.*/device.name2=/' anykernel.sh
           sed -i 's/^device.name3=.*/device.name3=/' anykernel.sh
           sed -i 's/^device.name4=.*/device.name4=/' anykernel.sh
@@ -144,7 +144,7 @@ jobs:
           sed -i '/^backup_file /d;/^replace_string /d;/^insert_line /d;/^append_file /d;/^patch_fstab /d' anykernel.sh
           bash -n anykernel.sh
           chmod +x anykernel.sh
-          NAME="venus-PURE-$(date +%Y%m%d)-run${GITHUB_RUN_NUMBER}"
+          NAME="haydn-PURE-$(date +%Y%m%d)-run${GITHUB_RUN_NUMBER}"
           zip -r9 "../${NAME}.zip" . -x "*.git*" > /dev/null
           cd ..
           ls -lh *.zip
@@ -154,9 +154,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: pure-${{ github.run_number }}
-          name: venus PURE kernel (no KSU)
+          name: haydn PURE kernel (no KSU)
           body: |
-            venus (Xiaomi 11) PURE kernel - NO KernelSU, NO SUSFS
+            haydn (Xiaomi 11) PURE kernel - NO KernelSU, NO SUSFS
 
             Purpose: verify toolchain / baseline / module vermagic match.
             NOT VERIFIED ON DEVICE.
