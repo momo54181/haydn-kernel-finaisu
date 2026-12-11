@@ -96,7 +96,7 @@ jobs:
           export CC=clang LD=ld.lld AR=llvm-ar NM=llvm-nm
           export OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump STRIP=llvm-strip READELF=llvm-readelf
           clang --version
-          make -j$(nproc) O=out haydn_defconfig \
+          make -j$(nproc) O=out haydn_defconfig
           make -j$(nproc) ARCH=arm64 O=out \
           KCFLAGS="-Wno-error=unused-function"
           
