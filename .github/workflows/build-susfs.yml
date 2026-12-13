@@ -228,7 +228,7 @@ jobs:
           make -j$(nproc) O=out olddefconfig
           bash ../ci/scripts/power-tune.sh "$PWD" verify
           bash ../ci/scripts/sched-tune.sh "$PWD" verify
-          bash ../ci/scripts/haydn-tune.sh "$PWD" verify
+          bash ../ci/scripts/venus-tune.sh "$PWD" verify
 
           # flask.h 是 security/selinux 目录构建时才生成的（out/security/selinux/flask.h），
           # 但 kernelsu 的 objsec.h 会 include 它；先单独生成，避免竞态。
