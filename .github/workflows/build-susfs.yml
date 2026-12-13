@@ -63,7 +63,7 @@ jobs:
 
       - name: "haydn driver port (ucsi_glink PMIC GLINK guards + MI PR DR swap)"
         run: |
-          bash ci/scripts/haydn-tune.sh "$PWD/kernel"
+          bash ci/scripts/venus-tune.sh "$PWD/kernel"
 
       - name: Clone FinaSU into KernelSU/
         run: |
